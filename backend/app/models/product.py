@@ -1,15 +1,18 @@
 from decimal import Decimal
 import uuid
+from typing import Any
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
     ForeignKey,
     Integer,
+    JSON,
     Numeric,
     String,
     Text,
     Uuid,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -105,6 +108,15 @@ class Product(BaseModel):
         Boolean,
         default=False,
         nullable=False,
+    )
+
+    # Declared variant axes, e.g. [{"name": "رنگ فریم", "values": ["مشکی", "طلایی"]}].
+    # Free-form: the shop is not limited to colour or size.
+    options: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSON,
+        default=list,
+        nullable=False,
+        server_default=text("'[]'::json"),
     )
 
     meta_title: Mapped[str | None] = mapped_column(
