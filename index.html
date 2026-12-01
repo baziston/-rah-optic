@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#172936">
   <title>راه اپتیک | انتخابی برای نگاه متفاوت</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles-3d.css">
 </head>
 <body>
 <header class="site-header">
@@ -58,23 +59,34 @@
 
 <main id="home">
   <div class="site-page active" data-route="home">
-  <section class="hero wrap">
-    <div class="hero-copy">
-      <span class="eyebrow">RAH OPTIC · راه اپتیک</span>
-      <h1>استایل شما،<br><em>نگاه متفاوت</em> شما.</h1>
-      <p>فریم‌هایی برای شخصیت شما؛ انتخابی شیک، مطمئن و متفاوت از راه اپتیک.</p>
-      <div class="hero-actions">
-        <a class="btn btn-gold" href="#products-page" data-page="products-page">مشاهده عینک‌ها</a>
-        <a class="text-link" href="#lenses-page" data-page="lenses-page">خرید عدسی عینک ←</a>
+  <section class="hero3d" id="hero3d" aria-label="معرفی سه‌بعدی راه اپتیک">
+    <div class="hero3d__fallback" aria-hidden="true"></div>
+    <canvas class="hero3d__canvas" id="hero3dCanvas" aria-hidden="true"></canvas>
+    <div class="hero3d__grain" aria-hidden="true"></div>
+    <div class="hero3d__vignette" aria-hidden="true"></div>
+
+    <div class="hero3d__inner">
+      <div class="hero-copy hero-copy--3d">
+        <span class="eyebrow">RAH OPTIC · راه اپتیک</span>
+        <h1>استایل شما،<br><em>نگاه متفاوت</em> شما.</h1>
+        <p>فریم‌هایی برای شخصیت شما؛ انتخابی شیک، مطمئن و متفاوت از راه اپتیک. با دست بچرخانید و فریم را از هر زاویه ببینید.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="#products-page" data-page="products-page">مشاهده عینک‌ها</a>
+          <a class="text-link" href="#lenses-page" data-page="lenses-page">خرید عدسی عینک ←</a>
+        </div>
+        <div class="hero-notes"><span>✦ انتخاب متنوع</span><span>✦ ارسال سراسری</span><span>✦ پشتیبانی خرید</span></div>
       </div>
-      <div class="hero-notes"><span>✦ انتخاب متنوع</span><span>✦ ارسال سراسری</span><span>✦ پشتیبانی خرید</span></div>
+
+      <div class="hero3d__stage">
+        <span class="hero3d__badge">نمایش سه‌بعدی زنده</span>
+        <div class="hero-slide active"><span class="slide-kicker">RAH OPTIC COLLECTION</span><strong>استایل شما،<br>نگاه متفاوت شما</strong><small>فریم‌هایی برای امضای استایل شما</small></div>
+        <div class="hero-slide slide-two"><span class="slide-kicker">SMART LENS EXPERIENCE</span><strong>شفاف‌تر ببینید،<br>هوشمندانه انتخاب کنید</strong><small>عدسی مناسب، همراه نگاه شما</small></div>
+        <div class="hero-slide slide-three"><span class="slide-kicker">CARE · STYLE · DETAILS</span><strong>جزئیات کوچک،<br>تفاوت‌های بزرگ</strong><small>از فریم تا اکسسوری عینک</small></div>
+        <div class="hero-dots"><button class="active" aria-label="بنر اول"></button><button aria-label="بنر دوم"></button><button aria-label="بنر سوم"></button></div>
+      </div>
     </div>
-    <div class="hero-art hero-slider" aria-label="بنرهای تبلیغاتی راه اپتیک">
-      <div class="hero-slide active"><span class="slide-kicker">RAH OPTIC COLLECTION</span><strong>استایل شما،<br>نگاه متفاوت شما</strong><small>فریم‌هایی برای امضای استایل شما</small></div>
-      <div class="hero-slide slide-two"><span class="slide-kicker">SMART LENS EXPERIENCE</span><strong>شفاف‌تر ببینید،<br>هوشمندانه انتخاب کنید</strong><small>عدسی مناسب، همراه نگاه شما</small></div>
-      <div class="hero-slide slide-three"><span class="slide-kicker">CARE · STYLE · DETAILS</span><strong>جزئیات کوچک،<br>تفاوت‌های بزرگ</strong><small>از فریم تا اکسسوری عینک</small></div>
-      <div class="hero-dots"><button class="active" aria-label="بنر اول"></button><button aria-label="بنر دوم"></button><button aria-label="بنر سوم"></button></div>
-    </div>
+
+    <div class="hero3d__scroll" aria-hidden="true"><span></span>اسکرول کنید</div>
   </section>
 
   <section class="benefits wrap">
@@ -292,6 +304,8 @@
   <div class="cart-bottom"><div class="total-row"><span>جمع کل</span><strong id="cartTotal">برای نمایش، قیمت محصولات باید ثبت شود</strong></div><button class="btn btn-gold full" id="checkoutBtn">ادامه ثبت سفارش</button><small>اتصال به درگاه پرداخت در مرحله راه‌اندازی فروشگاه فعال می‌شود.</small></div>
 </aside>
 <div class="toast" id="toast" role="status"></div>
+<script src="hero-3d.js"></script>
+<script src="effects-3d.js"></script>
 <script src="app.js"></script>
 <script src="pages.js"></script>
 </body>
