@@ -241,12 +241,14 @@
     }
 
     if (reduceMotion) position = 0;
-    targetCx = W * (0.5 + (narrow ? 0.12 : 0.23) * Math.cos((position + 0.5) * Math.PI * 2));
-    targetCy = H * (0.5 + 0.16 * Math.sin(position * Math.PI * 2 - Math.PI / 2));
-    var targetWidth = Math.min(W * (narrow ? 0.72 : 0.5), narrow ? 420 : 620);
+    targetCx = W * (0.5 + (narrow ? 0.2 : 0.3) * Math.cos((position + 0.5) * Math.PI * 2));
+    targetCy = H * (0.5 + 0.26 * Math.sin(position * Math.PI * 2 - Math.PI / 2));
+    // مقیاس مدل هم با بخش فعال تنفس می‌کند تا عبور از هر بخش حس شود
+    var widthBreath = 0.82 + 0.24 * Math.sin(position * Math.PI * 2);
+    var targetWidth = Math.min(W * (narrow ? 0.72 : 0.5), narrow ? 420 : 620) * widthBreath;
     targetFocal = (targetWidth / 4.44) * camZ;
-    cam.scrollY = (position - 0.5) * 0.72;
-    cam.scrollX = Math.sin(position * Math.PI * 2) * 0.12;
+    cam.scrollY = (position - 0.5) * 1.15;
+    cam.scrollX = Math.sin(position * Math.PI * 2) * 0.22;
   }
 
   function resize() {
@@ -310,7 +312,7 @@
     ctx.clearRect(0, 0, W, H);
 
     var t = time * 0.001;
-    var poseEase = reduceMotion ? 1 : 0.085;
+    var poseEase = reduceMotion ? 1 : 0.13;
     cx += (targetCx - cx) * poseEase;
     cy += (targetCy - cy) * poseEase;
     focal += (targetFocal - focal) * poseEase;
