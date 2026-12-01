@@ -15,3 +15,24 @@ venv/
 
 .DS_Store
 Thumbs.db
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# build & coverage
+dist/
+build/
+coverage/
+.coverage
+htmlcov/
+
+# media uploads (local storage)
+media/
+uploads/
+
+# local databases
+*.sqlite3
+*.db
