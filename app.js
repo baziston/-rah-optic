@@ -38,33 +38,6 @@ document.getElementById('searchToggle').addEventListener('click',()=>document.ge
 document.getElementById('searchBtn').addEventListener('click',()=>{const q=document.getElementById('searchInput').value.trim();if(!q)return toast('عبارت موردنظر را وارد کنید.');const found=products.filter(p=>(p.name+' '+p.desc).includes(q));toast(found.length?`${fa(found.length)} محصول پیدا شد؛ در نسخه فروشگاهی نتایج جست‌وجو کامل می‌شود.`:'محصولی با این عبارت پیدا نشد.')});
 document.getElementById('checkoutBtn').addEventListener('click',()=>toast('اتصال ثبت سفارش و درگاه پرداخت در مرحله ووکامرس انجام می‌شود.'));
 
-// Basic local virtual try-on preview (manual frame sizing; not AI face tracking)
-const faceUpload = document.getElementById('faceUpload');
-const facePreview = document.getElementById('facePreview');
-const tryonPlaceholder = document.getElementById('tryonPlaceholder');
-const tryonGlasses = document.getElementById('tryonGlasses');
-const frameSize = document.getElementById('frameSize');
-const tryonFrame = document.getElementById('tryonFrame');
-let faceObjectUrl = null;
-faceUpload.addEventListener('change', (event) => {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  if (!file.type.startsWith('image/')) return toast('لطفاً یک تصویر معتبر انتخاب کنید.');
-  if (faceObjectUrl) URL.revokeObjectURL(faceObjectUrl);
-  faceObjectUrl = URL.createObjectURL(file);
-  facePreview.src = faceObjectUrl;
-  facePreview.hidden = false;
-  tryonPlaceholder.hidden = true;
-  tryonGlasses.hidden = false;
-  toast('تصویر انتخاب شد؛ اندازه فریم را تنظیم کنید.');
-});
-frameSize.addEventListener('input', () => { tryonGlasses.style.width = `${Number(frameSize.value) * 1.2}px`; });
-tryonFrame.addEventListener('change', () => {
-  tryonGlasses.classList.remove('round','square');
-  if (tryonFrame.value === 'round') tryonGlasses.classList.add('round');
-  if (tryonFrame.value === 'square') tryonGlasses.classList.add('square');
-});
-
 // Smart style advisor: catalog-tag matching prototype.
 // Face-shape selection is user-entered in this build; automated image analysis is a later integration.
 const advisorCatalog = [

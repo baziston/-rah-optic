@@ -165,35 +165,43 @@
   <div class="site-page" data-route="tryon-page">
   <section class="tryon-section wrap" id="virtualTryOn">
     <div class="tryon-intro">
-      <span class="eyebrow">تجربه خرید هوشمند</span>
-      <h2>عینک را روی تصویر خودتان امتحان کنید</h2>
-      <p>یک تصویر واضح و روبه‌رو از چهره‌تان انتخاب کنید تا پیش‌نمایش آزمایشی فریم را ببینید. برای نتیجه بهتر، صورت و چشم‌ها واضح و بدون مانع باشند.</p>
+      <span class="eyebrow">تجربه زنده راه اپتیک</span>
+      <h2>فریم را زنده روی صورتتان ببینید</h2>
+      <p>دوربین را روشن کنید؛ فریم با حرکت صورت شما جابه‌جا و هم‌راستا می‌شود. عکس لازم نیست و تصویر دوربین از مرورگر شما خارج نمی‌شود.</p>
+      <div class="tryon-trust"><span>پردازش زنده در مرورگر</span><span>بدون ذخیره تصویر</span><span>قابل توقف در هر زمان</span></div>
     </div>
     <div class="tryon-tool">
-      <label class="upload-box" for="faceUpload">
-        <span class="upload-icon">＋</span>
-        <strong>انتخاب تصویر چهره</strong>
-        <small>تصویر از دستگاه شما انتخاب می‌شود و در این پیش‌نمایش به سرور ارسال نمی‌شود.</small>
-        <input id="faceUpload" type="file" accept="image/*">
-      </label>
-      <div class="tryon-preview" id="tryonPreview">
-        <div class="tryon-placeholder" id="tryonPlaceholder">پس از انتخاب تصویر، پیش‌نمایش اینجا نمایش داده می‌شود.</div>
-        <img id="facePreview" alt="پیش‌نمایش تصویر انتخاب‌شده" hidden>
-        <div class="tryon-glasses" id="tryonGlasses" hidden><span></span><span></span></div>
+      <div class="tryon-stage" id="tryonStage">
+        <video id="tryonVideo" autoplay playsinline muted aria-label="تصویر زنده دوربین برای امتحان عینک"></video>
+        <canvas id="tryonCanvas" aria-hidden="true"></canvas>
+        <div class="tryon-placeholder" id="tryonPlaceholder">
+          <span class="tryon-placeholder-mark" aria-hidden="true">◉</span>
+          <strong>آماده‌ی امتحان زنده؟</strong>
+          <span>برای شروع، دسترسی دوربین را فعال کنید.</span>
+        </div>
+        <div class="tryon-live-badge" id="tryonLiveBadge" hidden><i></i> پرو زنده</div>
+        <div class="tryon-status" id="tryonStatus" role="status" aria-live="polite">دوربین فقط بعد از انتخاب شما روشن می‌شود.</div>
       </div>
-      <div class="tryon-controls">
-        <label>انتخاب فریم
-          <select id="tryonFrame">
-            <option value="classic">فریم کلاسیک</option>
-            <option value="round">فریم گرد</option>
-            <option value="square">فریم مستطیلی</option>
-          </select>
-        </label>
-        <label>اندازه فریم
-          <input id="frameSize" type="range" min="70" max="130" value="100">
-        </label>
+      <div class="tryon-toolbar">
+        <div class="tryon-actions">
+          <button class="btn btn-gold" type="button" id="tryonStart">شروع پرو زنده</button>
+          <button class="btn btn-dark" type="button" id="tryonStop" disabled>توقف دوربین</button>
+        </div>
+        <div class="tryon-controls">
+          <label for="tryonFrame">مدل فریم
+            <select id="tryonFrame">
+              <option value="classic">کلاسیک</option>
+              <option value="round">گرد</option>
+              <option value="square">مستطیلی</option>
+              <option value="aviator">خلبانی طلایی</option>
+            </select>
+          </label>
+          <label for="frameSize">اندازه فریم <output id="frameSizeValue">۱۰۰٪</output>
+            <input id="frameSize" type="range" min="75" max="125" value="100">
+          </label>
+        </div>
       </div>
-      <p class="tryon-note">این نسخه، پیش‌نمایش اولیه با جای‌گذاری قابل تنظیم است؛ تشخیص خودکار موقعیت چشم و پرو مجازی دقیق برای هر محصول در مرحله فنی بعدی توسعه داده می‌شود.</p>
+      <p class="tryon-note">این نمایش برای انتخاب استایل است و اندازه‌گیری دقیق یا جایگزین تست حضوری نیست. دوربین در همین دستگاه پردازش می‌شود؛ با زدن «توقف دوربین» دسترسی فوراً قطع خواهد شد.</p>
     </div>
   </section>
 
@@ -306,6 +314,7 @@
 <div class="toast" id="toast" role="status"></div>
 <script src="hero-3d.js"></script>
 <script src="effects-3d.js"></script>
+<script type="module" src="tryon-live.js"></script>
 <script src="app.js"></script>
 <script src="pages.js"></script>
 </body>

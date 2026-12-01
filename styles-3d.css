@@ -471,3 +471,161 @@
   .btn-gold:hover, .btn-gold:hover::after { transform: none; inset-inline-start: -80%; }
   .scroll-progress { transition: none; }
 }
+
+
+
+/* ---------- یکپارچگی عمق در تمام بخش‌های فروشگاه ---------- */
+.site-page.active {
+  perspective: 1800px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(198,166,106,.055), transparent 34rem), #fff;
+}
+.benefits > div {
+  position: relative;
+  padding: 18px 20px;
+  border: 1px solid rgba(198,166,106,.18);
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fff, #f7f5f0);
+  box-shadow: 0 18px 40px -30px rgba(8,15,22,.65), inset 0 1px #fff;
+  transform: perspective(900px) rotateX(var(--benefit-rx,0deg)) rotateY(var(--benefit-ry,0deg));
+  transform-style: preserve-3d;
+}
+.benefits b { transform: translateZ(14px); }
+.section-head { position: relative; }
+.section-head > div { transform: translateZ(14px); }
+.category-card, .product-card, .advisor-match, .packaging-card, .repair-form,
+.contact-actions .btn, .story-links a, .tryon-tool, .advisor-form, .advisor-results {
+  transform-style: preserve-3d;
+}
+.packaging-card, .advisor-form, .advisor-results, .repair-form, .tryon-tool {
+  border-radius: 18px;
+  box-shadow: 0 28px 68px -48px rgba(8,15,22,.62), 0 1px 0 rgba(255,255,255,.9) inset;
+}
+.story-links a, .contact-actions .btn {
+  transition: transform .2s cubic-bezier(.23,1,.32,1), box-shadow .2s cubic-bezier(.23,1,.32,1);
+}
+@media (hover:hover) and (pointer:fine) {
+  .story-links a:hover, .contact-actions .btn:hover { transform: translateY(-3px) translateZ(8px); box-shadow: 0 14px 28px -18px rgba(8,15,22,.65); }
+}
+
+/* ---------- پرو مجازی زنده ---------- */
+.tryon-section {
+  padding-block: clamp(38px,7vw,88px);
+  align-items: center;
+  perspective: 1600px;
+}
+.tryon-intro { position: relative; z-index: 1; }
+.tryon-intro h2 { font-size: clamp(28px,3.4vw,44px); line-height: 1.5; }
+.tryon-trust { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+.tryon-trust span { padding:7px 11px; border:1px solid rgba(180,154,101,.35); border-radius:999px; background:#faf8f3; color:#65573c; font-size:10px; }
+.tryon-tool {
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+  padding:14px;
+  border:1px solid rgba(198,166,106,.28);
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(247,245,240,.95));
+  transform:perspective(1300px) rotateY(-1.5deg);
+}
+.tryon-stage {
+  position:relative;
+  width:100%;
+  min-height:clamp(280px,38vw,470px);
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+  border-radius:14px;
+  background:radial-gradient(ellipse at 50% 40%,#304755,#101d27 72%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12), inset 0 22px 55px rgba(0,0,0,.25), 0 18px 35px -28px #08131b;
+}
+.tryon-stage video, .tryon-stage canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.tryon-stage video { z-index:0; transform:scaleX(-1); }
+.tryon-stage canvas { z-index:1; pointer-events:none; }
+.tryon-placeholder {
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:8px;
+  padding:20px;
+  color:#f4efe4;
+  text-align:center;
+}
+.tryon-placeholder[hidden], .tryon-live-badge[hidden] { display:none; }
+.tryon-placeholder strong { font-size:16px; }
+.tryon-placeholder span:not(.tryon-placeholder-mark) { color:#c1cbd0; font-size:11px; }
+.tryon-placeholder-mark { display:grid; place-items:center; width:56px; height:56px; border:1px solid rgba(231,210,164,.48); border-radius:50%; color:#e7d2a4; font-size:28px; box-shadow:0 0 34px rgba(198,166,106,.2); }
+.tryon-live-badge {
+  position:absolute;
+  z-index:3;
+  inset-block-start:14px;
+  inset-inline-start:14px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:7px 11px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:999px;
+  background:rgba(10,20,27,.72);
+  color:#fff;
+  font-size:10px;
+  backdrop-filter:blur(10px);
+}
+.tryon-live-badge i { width:7px; height:7px; border-radius:50%; background:#68d391; box-shadow:0 0 10px #68d391; }
+.tryon-status {
+  position:absolute;
+  z-index:3;
+  inset-inline:12px;
+  inset-block-end:12px;
+  min-height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:6px 10px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:9px;
+  background:rgba(8,15,22,.62);
+  color:#e5e9e9;
+  text-align:center;
+  font-size:10px;
+  backdrop-filter:blur(8px);
+}
+.tryon-status[data-state="error"] { color:#ffd6d3; border-color:rgba(255,128,115,.45); }
+.tryon-toolbar { display:grid; gap:12px; }
+.tryon-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.tryon-actions .btn { min-height:44px; }
+.tryon-actions .btn:disabled { opacity:.5; cursor:not-allowed; }
+.tryon-controls { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.tryon-controls label { display:flex; flex-direction:column; gap:7px; color:var(--navy); font-size:11px; font-weight:700; }
+.tryon-controls output { color:var(--gold-deep); font-size:10px; font-weight:500; }
+.tryon-controls select { min-height:42px; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); }
+.tryon-controls input[type="range"] { accent-color:var(--gold-deep); width:100%; min-height:34px; }
+.tryon-note { margin:0; padding-inline:3px; color:var(--muted); font-size:10px; line-height:1.9; }
+
+/* ---------- کنترل‌پنل سه‌بعدی ---------- */
+@media (max-width:900px) {
+  .tryon-tool { transform:none; }
+  .tryon-stage { min-height:clamp(270px,60vw,420px); }
+}
+@media (max-width:680px) {
+  .tryon-section { padding-block:36px 54px; }
+  .tryon-trust { gap:6px; }
+  .tryon-trust span { font-size:9px; }
+  .tryon-tool { padding:9px; border-radius:14px; }
+  .tryon-stage { min-height:330px; }
+  .tryon-controls { grid-template-columns:1fr; }
+  .tryon-actions { display:grid; grid-template-columns:1fr 1fr; }
+  .tryon-actions .btn { padding-inline:8px; font-size:11px; }
+  .benefits > div { padding:13px 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .benefits > div, .tryon-tool { transform:none; }
+  .story-links a, .contact-actions .btn { transition:none; }
+}
