@@ -46,7 +46,7 @@ if (video && canvas && stage && startButton) {
     const drawnWidth = video.videoWidth * scale;
     const drawnHeight = video.videoHeight * scale;
     return {
-      x: point.x * drawnWidth + (viewWidth - drawnWidth) / 2,
+      x: viewWidth - (point.x * drawnWidth + (viewWidth - drawnWidth) / 2),
       y: point.y * drawnHeight + (viewHeight - drawnHeight) / 2
     };
   }
@@ -76,41 +76,33 @@ if (video && canvas && stage && startButton) {
   }
 
   function drawGlasses(landmarks) {
-    const outerA = pointAt(landmarks, 33);
-    const innerA = pointAt(landmarks, 133);
-    const innerB = pointAt(landmarks, 362);
-    const outerB = pointAt(landmarks, 263);
-    const earA = pointAt(landmarks, 234);
-    const earB = pointAt(landmarks, 454);
-    if (!outerA || !innerA || !innerB || !outerB) return false;
+    const eyeRegions = [
+      { outer: 33, inner: 133, upper: 159, lower: 145 },
+      { outer: 263, inner: 362, upper: 386, lower: 374 }
+    ].map(region => {
+      const outer = pointAt(landmarks, region.outer);
+      const inner = pointAt(landmarks, region.inner);
+      const upper = pointAt(landmarks, region.upper);
+      const lower = pointAt(landmarks, region.lower);
+      if (!outer || !inner || !upper || !lower) return null;
+      return {
+        center: midpoint(outer, inner),
+        width: Math.hypot(inner.x - outer.x, inner.y - outer.y),
+        opening: Math.hypot(lower.x - upper.x, lower.y - upper.y)
+      };
+    });
+    if (eyeRegions.some(eye => !eye)) return false;
 
-    const eyes = [midpoint(outerA, innerA), midpoint(innerB, outerB)].sort((a, b) => a.x - b.x);
+    const eyes = eyeRegions.sort((a, b) => a.center.x - b.center.x);
     const leftEye = eyes[0];
     const rightEye = eyes[1];
-    const dx = rightEye.x - leftEye.x;
-    const dy = rightEye.y - leftEye.y;
+    const dx = rightEye.center.x - leftEye.center.x;
+    const dy = rightEye.center.y - leftEye.center.y;
     const eyeDistance = Math.hypot(dx, dy);
     if (eyeDistance < 10) return false;
 
-    const centerX = (leftEye.x + rightEye.x) / 2;
-    const centerY = (leftEye.y + rightEye.y) / 2;
-    const lensWidth = eyeDistance * .84 * userScale;
-    const lensHeight = eyeDistance * (frameSelect.value === 'aviator' ? .70 : .51) * userScale;
-    const lensOffset = eyeDistance * .51 * userScale;
-    const frameSize = Math.max(2.4, eyeDistance * .047 * userScale);
-    const shape = frameSelect.value;
-    const isGold = shape === 'aviator';
-    const frameColor = isGold ? '#d7bd7a' : '#192a34';
-
-    context.save();
-    context.translate(centerX, centerY);
-    context.rotate(Math.atan2(dy, dx));
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
-
-    // دسته‌ها پشت قاب قرار می‌گیرند و با زاویه صورت تغییر می‌کنند.
-    const leftEar = earA && earB ? (earA.x < earB.x ? earA : earB) : null;
-    const rightEar = earA && earB ? (earA.x < earB.x ? earB : earA) : null;
+    const centerX = (leftEye.center.x + rightEye.center.x) / 2;
+    const centerY = (leftEye.center.y + rightEye.center.y) / 2;
     const angle = Math.atan2(dy, dx);
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
@@ -118,23 +110,55 @@ if (video && canvas && stage && startButton) {
       x: (point.x - centerX) * cos + (point.y - centerY) * sin,
       y: -(point.x - centerX) * sin + (point.y - centerY) * cos
     });
-    const leftArm = leftEar ? localPoint(leftEar) : { x: -eyeDistance * .86, y: -lensHeight * .18 };
-    const rightArm = rightEar ? localPoint(rightEar) : { x: eyeDistance * .86, y: -lensHeight * .18 };
+    const localEyes = eyes.map(eye => ({ ...eye, local: localPoint(eye.center) }));
+    const shape = frameSelect.value;
+    const isGold = shape === 'aviator';
+    const frameColor = isGold ? '#d7bd7a' : '#192a34';
+    const averageEyeWidth = (leftEye.width + rightEye.width) / 2;
+    const frameSize = Math.max(1.6, averageEyeWidth * .095 * userScale);
+    const noseBridge = pointAt(landmarks, 168);
+    const noseBridgeLocal = noseBridge ? localPoint(noseBridge) : { x: 0, y: averageEyeWidth * .12 };
+    const lensSpecs = localEyes.map(eye => {
+      const width = Math.min(eye.width * 1.42, eyeDistance * .94) * userScale;
+      const naturalHeight = Math.max(eye.width * (isGold ? .92 : .72), eye.opening * 2.15);
+      return {
+        eye,
+        width,
+        height: Math.min(naturalHeight * userScale, eyeDistance * (isGold ? .76 : .62)),
+        x: eye.local.x,
+        y: eye.local.y
+      };
+    });
+
+    context.save();
+    context.translate(centerX, centerY);
+    context.rotate(angle);
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+
+    // دسته‌ها به نقاط کناری صورت وصل می‌شوند، نه به طول ثابت.
+    const earA = pointAt(landmarks, 234);
+    const earB = pointAt(landmarks, 454);
+    const ears = [earA, earB].filter(Boolean).sort((a, b) => a.x - b.x);
+    const leftArm = ears[0] ? localPoint(ears[0]) : { x: -eyeDistance * .9, y: 0 };
+    const rightArm = ears[1] ? localPoint(ears[1]) : { x: eyeDistance * .9, y: 0 };
+    const leftLens = lensSpecs[0];
+    const rightLens = lensSpecs[1];
     context.lineWidth = frameSize * .72;
     context.strokeStyle = isGold ? 'rgba(205,176,112,.92)' : 'rgba(17,31,40,.94)';
     context.beginPath();
-    context.moveTo(-lensOffset - lensWidth * .48, -lensHeight * .12);
-    context.lineTo(Math.min(-lensOffset - lensWidth * .52, leftArm.x), leftArm.y * .72);
-    context.moveTo(lensOffset + lensWidth * .48, -lensHeight * .12);
-    context.lineTo(Math.max(lensOffset + lensWidth * .52, rightArm.x), rightArm.y * .72);
+    context.moveTo(leftLens.x - leftLens.width * .48, leftLens.y - leftLens.height * .1);
+    context.lineTo(Math.min(leftLens.x - leftLens.width * .56, leftArm.x), leftArm.y * .78);
+    context.moveTo(rightLens.x + rightLens.width * .48, rightLens.y - rightLens.height * .1);
+    context.lineTo(Math.max(rightLens.x + rightLens.width * .56, rightArm.x), rightArm.y * .78);
     context.stroke();
 
-    for (const eyeX of [-lensOffset, lensOffset]) {
-      roundedLens(eyeX, 0, lensWidth, lensHeight, lensHeight * .22, shape);
-      const lensGradient = context.createLinearGradient(eyeX - lensWidth / 2, -lensHeight / 2, eyeX + lensWidth / 2, lensHeight / 2);
-      lensGradient.addColorStop(0, 'rgba(191,224,235,.17)');
+    lensSpecs.forEach(lens => {
+      roundedLens(lens.x, lens.y, lens.width, lens.height, lens.height * .22, shape);
+      const lensGradient = context.createLinearGradient(lens.x - lens.width / 2, lens.y - lens.height / 2, lens.x + lens.width / 2, lens.y + lens.height / 2);
+      lensGradient.addColorStop(0, 'rgba(191,224,235,.19)');
       lensGradient.addColorStop(.52, 'rgba(235,242,238,.055)');
-      lensGradient.addColorStop(1, isGold ? 'rgba(220,193,133,.18)' : 'rgba(148,191,208,.12)');
+      lensGradient.addColorStop(1, isGold ? 'rgba(220,193,133,.2)' : 'rgba(148,191,208,.13)');
       context.fillStyle = lensGradient;
       context.fill();
       context.shadowColor = 'rgba(0,0,0,.3)';
@@ -143,22 +167,23 @@ if (video && canvas && stage && startButton) {
       context.strokeStyle = frameColor;
       context.stroke();
       context.shadowBlur = 0;
-      context.lineWidth = Math.max(1, frameSize * .22);
+      context.lineWidth = Math.max(1, frameSize * .2);
       context.strokeStyle = isGold ? 'rgba(255,236,184,.88)' : 'rgba(206,225,229,.72)';
       context.stroke();
-    }
+    });
 
-    const bridgeStart = -lensOffset + lensWidth * .48;
-    const bridgeEnd = lensOffset - lensWidth * .48;
+    const bridgeStart = leftLens.x + leftLens.width * .48;
+    const bridgeEnd = rightLens.x - rightLens.width * .48;
+    const bridgeControlX = Math.max(bridgeStart, Math.min(bridgeEnd, noseBridgeLocal.x));
     context.beginPath();
-    context.moveTo(bridgeStart, -lensHeight * .14);
-    context.quadraticCurveTo(0, -lensHeight * .29, bridgeEnd, -lensHeight * .14);
+    context.moveTo(bridgeStart, leftLens.y - leftLens.height * .08);
+    context.quadraticCurveTo(bridgeControlX, noseBridgeLocal.y, bridgeEnd, rightLens.y - rightLens.height * .08);
     context.lineWidth = frameSize * .8;
     context.strokeStyle = frameColor;
     context.stroke();
     context.beginPath();
-    context.moveTo(bridgeStart, -lensHeight * .14 - frameSize * .18);
-    context.quadraticCurveTo(0, -lensHeight * .29 - frameSize * .18, bridgeEnd, -lensHeight * .14 - frameSize * .18);
+    context.moveTo(bridgeStart, leftLens.y - leftLens.height * .08 - frameSize * .18);
+    context.quadraticCurveTo(bridgeControlX, noseBridgeLocal.y - frameSize * .18, bridgeEnd, rightLens.y - rightLens.height * .08 - frameSize * .18);
     context.lineWidth = Math.max(1, frameSize * .2);
     context.strokeStyle = isGold ? 'rgba(255,236,184,.85)' : 'rgba(206,225,229,.65)';
     context.stroke();
@@ -178,11 +203,7 @@ if (video && canvas && stage && startButton) {
       const result = landmarker.detectForVideo(video, performance.now());
       const landmarks = result.faceLandmarks && result.faceLandmarks[0];
       if (landmarks) {
-        context.save();
-        context.translate(viewWidth, 0);
-        context.scale(-1, 1);
         drawGlasses(landmarks);
-        context.restore();
         setStatus('چهره شناسایی شد؛ برای بهترین هم‌ترازی رو به دوربین بمانید.');
       } else {
         setStatus('چهره پیدا نشد؛ نور را بیشتر کنید و مستقیم رو به دوربین بمانید.');

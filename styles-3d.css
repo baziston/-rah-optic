@@ -629,3 +629,44 @@
   .benefits > div, .tryon-tool { transform:none; }
   .story-links a, .contact-actions .btn { transition:none; }
 }
+
+
+
+/* ---------- مدل سه‌بعدیِ پس‌زمینه که در مسیر اسکرول حرکت می‌کند ---------- */
+body { position:relative; isolation:isolate; background:#fbfaf7; }
+main { position:relative; z-index:2; background:transparent; }
+.site-footer { z-index:2; }
+.hero3d__canvas {
+  position:fixed;
+  inset:0;
+  z-index:1;
+  width:100vw;
+  height:100vh;
+  opacity:.42;
+  filter:blur(2.4px) saturate(.82);
+  mix-blend-mode:screen;
+  pointer-events:none;
+}
+.hero3d {
+  background:radial-gradient(115% 130% at 88% -10%,rgba(32,57,75,.78),rgba(16,29,39,.84) 42%,rgba(7,14,20,.9) 100%);
+}
+.hero3d__fallback { display:none; }
+.site-page.active { background:transparent; }
+.site-page.active > section:not(.hero3d) { background-color:rgba(255,255,255,.68); }
+.site-page.active > .home-strip,
+.site-page.active > section.featured { background-color:rgba(247,245,240,.76); }
+.site-page.active > .lens-section {
+  background:linear-gradient(115deg,rgba(20,38,50,.82),rgba(38,62,75,.76));
+}
+.site-page.active > .repair-hero {
+  background:linear-gradient(115deg,rgba(20,38,50,.84),rgba(38,62,75,.78));
+}
+.advisor-section { background-color:rgba(247,245,240,.78); }
+.site-header { position:sticky; z-index:10; }
+@media (max-width:680px) {
+  .hero3d__canvas { opacity:.34; filter:blur(2px) saturate(.76); }
+  .site-page.active > section:not(.hero3d) { background-color:rgba(255,255,255,.76); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .hero3d__canvas { filter:blur(2.4px); }
+}

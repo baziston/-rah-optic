@@ -10,6 +10,9 @@
   var hero = document.getElementById('hero3d');
   if (!canvas || !hero) return;
 
+  // The same 3D model is rendered as a softly blurred, scroll-aware page backdrop.
+  document.body.appendChild(canvas);
+
   var ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
@@ -186,13 +189,16 @@
 
   /* ---------------- وضعیت صحنه ---------------- */
   var W = 0, H = 0, DPR = 1, cx = 0, cy = 0, focal = 1, camZ = 8;
+  var targetCx = 0, targetCy = 0, targetFocal = 1;
+  var scrollFramePending = false;
 
   var cam = {
     rotX: 0.05, rotY: 0.30,
     targetX: 0.05, targetY: 0.30,
     velX: 0, velY: 0,
     dragging: false, lastX: 0, lastY: 0, moved: false,
-    pointerX: 0, pointerY: 0
+    pointerX: 0, pointerY: 0,
+    scrollX: 0, scrollY: 0
   };
 
   var running = true;
@@ -201,59 +207,70 @@
   var lastFrame = 0;
   var FRAME_MS = 1000 / 42; // سقف نرخ فریم برای مصرف کمتر باتری
 
-  var stage = document.querySelector('.hero3d__stage');
+  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
 
-  var CAPTION_H = 190; // فضای رزروشده برای بَج و کپشن‌ها در پایین صحنه
+  function updateScrollPose() {
+    var narrow = W <= 900;
+    var page = document.querySelector('.site-page.active');
+    var sections = page ? Array.prototype.filter.call(page.children, function (child) {
+      return child.tagName === 'SECTION' && child.getBoundingClientRect().height > 0;
+    }) : [];
+    var position = 0;
+    var viewportCenter = H * 0.52;
+
+    if (sections.length > 1) {
+      var centers = sections.map(function (section) {
+        var rect = section.getBoundingClientRect();
+        return rect.top + rect.height / 2;
+      });
+      if (viewportCenter >= centers[centers.length - 1]) {
+        position = sections.length - 1;
+      } else {
+        for (var i = 0; i < centers.length - 1; i++) {
+          if (viewportCenter <= centers[i + 1]) {
+            var span = Math.max(1, centers[i + 1] - centers[i]);
+            position = i + clamp((viewportCenter - centers[i]) / span, 0, 1);
+            break;
+          }
+        }
+      }
+      position /= sections.length - 1;
+    } else if (sections.length === 1) {
+      var onlyRect = sections[0].getBoundingClientRect();
+      position = clamp((viewportCenter - onlyRect.top) / Math.max(onlyRect.height, H), 0, 1);
+    }
+
+    if (reduceMotion) position = 0;
+    targetCx = W * (0.5 + (narrow ? 0.12 : 0.23) * Math.cos((position + 0.5) * Math.PI * 2));
+    targetCy = H * (0.5 + 0.16 * Math.sin(position * Math.PI * 2 - Math.PI / 2));
+    var targetWidth = Math.min(W * (narrow ? 0.72 : 0.5), narrow ? 420 : 620);
+    targetFocal = (targetWidth / 4.44) * camZ;
+    cam.scrollY = (position - 0.5) * 0.72;
+    cam.scrollX = Math.sin(position * Math.PI * 2) * 0.12;
+  }
 
   function resize() {
-    var rect = canvas.getBoundingClientRect();
-    W = Math.max(1, rect.width);
-    H = Math.max(1, rect.height);
-    if (W < 40 || H < 40) return; // صفحه پنهان است؛ اندازه‌گیری بی‌معنی
+    W = Math.max(1, window.innerWidth);
+    H = Math.max(1, window.innerHeight);
+    if (W < 40 || H < 40) return;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-    var narrow = W <= 900;
-
-    // تلاش برای اندازه‌گیری واقعی ستون صحنه
-    var sr = stage ? stage.getBoundingClientRect() : null;
-    var stageOk = sr && sr.width > 60 && sr.height > 60 &&
-      sr.top >= rect.top - 2 && sr.bottom <= rect.bottom + 2;
-
-    if (stageOk) {
-      var stageW = sr.width;
-      var stageH = sr.height;
-
-      // بَج و کپشن‌ها پایین ستون می‌نشینند؛ عینک در فضای بالای آن‌ها
-      var free = Math.max(80, stageH - CAPTION_H);
-      var centerY = (sr.top - rect.top) + free / 2;
-
-      // عینک از بالای ستون بیرون نزند
-      var halfH = Math.min(stageW * 0.24, free / 2 - 6);
-      centerY = Math.min(centerY, (sr.top - rect.top) + free - halfH);
-
-      cx = (sr.left - rect.left) + stageW / 2;
-      cy = Math.max((sr.top - rect.top) + halfH, centerY);
-
-      var tw = Math.min(stageW * (narrow ? 0.95 : 0.98), narrow ? 460 : 620);
-      focal = (tw / 4.44) * camZ;
-    } else if (narrow) {
-      // چیدمان تک‌ستونه در نبود اندازه‌گیری
-      cx = W * 0.5;
-      cy = Math.min(H * 0.30, 260);
-      focal = (Math.min(W * 0.78, 420) / 4.44) * camZ;
-    } else {
-      var inner = Math.min(W - 40, 1160);
-      var innerLeft = (W - inner) / 2;
-      var colW = (inner - 40) / 2;
-      cx = innerLeft + colW / 2;
-      cy = Math.max(150, Math.min(H * 0.42, H - CAPTION_H));
-      focal = (Math.min(colW * 0.96, 600) / 4.44) * camZ;
-    }
-
+    updateScrollPose();
+    cx = targetCx;
+    cy = targetCy;
+    focal = targetFocal;
     ready = true;
+  }
+
+  function scheduleScrollPose() {
+    if (scrollFramePending) return;
+    scrollFramePending = true;
+    requestAnimationFrame(function () {
+      scrollFramePending = false;
+      updateScrollPose();
+    });
   }
 
   /* ---------------- رنگ با کش ---------------- */
@@ -293,6 +310,10 @@
     ctx.clearRect(0, 0, W, H);
 
     var t = time * 0.001;
+    var poseEase = reduceMotion ? 1 : 0.085;
+    cx += (targetCx - cx) * poseEase;
+    cy += (targetCy - cy) * poseEase;
+    focal += (targetFocal - focal) * poseEase;
 
     // حرکت خودکار و بازگشت نرم به حالت پایه
     if (!cam.dragging) {
@@ -300,8 +321,8 @@
       cam.rotX += cam.velX;
       cam.velY *= 0.94;
       cam.velX *= 0.94;
-      var autoY = Math.sin(t * 0.32) * 0.26;
-      var autoX = Math.sin(t * 0.47) * 0.05;
+      var autoY = Math.sin(t * 0.32) * 0.18 + cam.scrollY;
+      var autoX = Math.sin(t * 0.47) * 0.04 + cam.scrollX;
       cam.rotY += (autoY + cam.pointerX * 0.22 - cam.rotY) * 0.012;
       cam.rotX += (autoX + cam.pointerY * 0.13 - cam.rotX) * 0.012;
     } else {
@@ -493,14 +514,24 @@
   hero.style.touchAction = 'pan-y';
 
   if ('IntersectionObserver' in window) {
+    var sceneRoot = document.querySelector('main') || hero;
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
       if (visible) {
         scheduleResize();
+        scheduleScrollPose();
         if (!reduceMotion) { lastFrame = 0; requestAnimationFrame(loop); }
       }
-    }, { threshold: 0.02 }).observe(hero);
+    }, { threshold: 0.02 }).observe(sceneRoot);
   }
+
+  window.addEventListener('scroll', scheduleScrollPose, { passive: true });
+  document.querySelectorAll('.site-page').forEach(function (page) {
+    new MutationObserver(function () {
+      scheduleResize();
+      scheduleScrollPose();
+    }).observe(page, { attributes: true, attributeFilter: ['class'] });
+  });
 
   document.addEventListener('visibilitychange', function () {
     running = !document.hidden;
