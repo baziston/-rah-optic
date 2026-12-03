@@ -642,12 +642,12 @@ main { position:relative; z-index:2; background:transparent; }
   z-index:1;
   width:100vw;
   height:100vh;
-  opacity:.56;
-  filter:blur(1.5px) saturate(1.06);
+  opacity:.62;
+  filter:blur(1.1px) saturate(1.1);
   pointer-events:none;
 }
 .hero3d {
-  background:radial-gradient(115% 130% at 88% -10%,rgba(32,57,75,.78),rgba(16,29,39,.84) 42%,rgba(7,14,20,.9) 100%);
+  background:radial-gradient(115% 130% at 88% -10%,rgba(32,57,75,.62),rgba(16,29,39,.7) 42%,rgba(7,14,20,.78) 100%);
 }
 .hero3d__fallback { display:none; }
 .site-page.active { background:transparent; }
@@ -663,9 +663,273 @@ main { position:relative; z-index:2; background:transparent; }
 .advisor-section { background-color:rgba(247,245,240,.78); }
 .site-header { position:sticky; z-index:10; }
 @media (max-width:680px) {
-  .hero3d__canvas { opacity:.46; filter:blur(1.4px) saturate(1.02); }
+  .hero3d__canvas { opacity:.52; filter:blur(1.2px) saturate(1.04); }
   .site-page.active > section:not(.hero3d) { background-color:rgba(255,255,255,.66); }
 }
 @media (prefers-reduced-motion:reduce) {
   .hero3d__canvas { filter:blur(1.5px); }
+}
+
+
+
+/* ============================================================
+   نسخه ۱.۱ — منوی بازطراحی‌شده، فیلتر کاتالوگ، حساب کاربری، ریل بخش‌ها
+   ============================================================ */
+
+/* ---------- دکمه حساب کاربری در هدر ---------- */
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(198, 166, 106, 0.45);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--navy);
+  background: linear-gradient(145deg, #fff, #f6f2e8);
+  white-space: nowrap;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s, border-color 0.25s;
+}
+.account-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -20px rgba(8, 15, 22, 0.75);
+  border-color: rgba(198, 166, 106, 0.85);
+}
+.account-btn__icon { font-size: 13px; color: var(--gold-deep); line-height: 1; }
+.account-btn.is-user {
+  background: linear-gradient(145deg, #182a36, #0d1a23);
+  color: #f0e6d0;
+  border-color: rgba(198, 166, 106, 0.6);
+}
+.account-btn.is-user .account-btn__icon { color: var(--gold-light); }
+
+/* ---------- حالت فعال منوهای کشویی ---------- */
+.nav-dropdown.has-active > .nav-drop-trigger { color: var(--gold); }
+.nav-dropdown-menu a.is-active { background: var(--cream); color: var(--gold-deep); font-weight: 700; }
+
+/* ---------- فیلتر کاتالوگ ---------- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.filter-bar[hidden] { display: none; }
+.filter-chip {
+  border: 1px solid rgba(198, 166, 106, 0.38);
+  background: #fff;
+  color: #5b5344;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.22s, color 0.22s, border-color 0.22s, transform 0.22s;
+}
+.filter-chip:hover { transform: translateY(-2px); border-color: rgba(198, 166, 106, 0.8); }
+.filter-chip.is-active {
+  background: linear-gradient(145deg, #1b2e3b, #0e1b24);
+  color: #f0e6d0;
+  border-color: transparent;
+  box-shadow: 0 12px 24px -18px rgba(8, 15, 22, 0.9);
+}
+.filter-bar--dark .filter-chip {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8e2d4;
+  border-color: rgba(231, 210, 164, 0.35);
+}
+.filter-bar--dark .filter-chip.is-active {
+  background: linear-gradient(145deg, #d9bd85, #a98d55);
+  color: #14212a;
+}
+.catalog-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 26px 18px;
+  border: 1px dashed rgba(198, 166, 106, 0.45);
+  border-radius: 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---------- حساب کاربری ---------- */
+.account-section { padding-block: clamp(34px, 6vw, 74px); }
+.account-layout {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: clamp(18px, 3vw, 44px);
+  align-items: start;
+}
+.account-aside h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.5;
+  color: var(--navy);
+  margin: 10px 0 12px;
+}
+.account-aside p { color: var(--muted); font-size: 12.5px; line-height: 2.1; max-width: 44ch; }
+.account-points { list-style: none; display: grid; gap: 9px; padding: 0; margin: 18px 0; }
+.account-points li { position: relative; padding-inline-start: 22px; font-size: 12px; color: #455059; }
+.account-points li::before { content: "◇"; position: absolute; inset-inline-start: 0; color: var(--gold-deep); }
+.account-note { font-size: 10.5px; color: #8a9095; line-height: 1.95; }
+.account-card {
+  border: 1px solid rgba(198, 166, 106, 0.3);
+  border-radius: 18px;
+  padding: clamp(16px, 2.4vw, 26px);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.97), rgba(247, 245, 240, 0.94));
+  box-shadow: 0 30px 70px -50px rgba(8, 15, 22, 0.7), inset 0 1px #fff;
+  transform-style: preserve-3d;
+}
+.account-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(23, 41, 54, 0.06);
+  margin-bottom: 18px;
+}
+.account-tab {
+  flex: 1;
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5b5344;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.account-tab.is-active {
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 10px 22px -18px rgba(8, 15, 22, 0.8);
+}
+.account-form { display: grid; gap: 13px; }
+.account-form[hidden] { display: none; }
+.account-form label { display: grid; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--navy); }
+.account-form input {
+  border: 1px solid #ddd7ca;
+  border-radius: 10px;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 12px;
+  background: #fff;
+  color: var(--ink);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.account-form input:focus {
+  outline: 0;
+  border-color: rgba(198, 166, 106, 0.9);
+  box-shadow: 0 0 0 3px rgba(198, 166, 106, 0.18);
+}
+.account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.account-form .account-consent {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #5b6469;
+}
+.account-consent input { accent-color: var(--gold-deep); width: 16px; height: 16px; }
+.account-status { margin: 0; min-height: 16px; font-size: 10.5px; color: #5b6469; }
+.account-status[data-state="error"] { color: #b3403a; }
+.account-status[data-state="ok"] { color: #3f7355; }
+.account-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(23, 41, 54, 0.09);
+  margin-bottom: 16px;
+}
+.account-avatar {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #1b2e3b, #0e1b24);
+  color: #e9d7ad;
+  font-size: 17px;
+  font-weight: 700;
+  box-shadow: 0 16px 30px -22px rgba(8, 15, 22, 0.9);
+}
+.account-profile__meta { display: flex; flex-direction: column; gap: 3px; }
+.account-profile__meta strong { font-size: 15px; color: var(--navy); }
+.account-profile__meta span { font-size: 11px; color: #5b6469; }
+.account-profile__meta small { font-size: 10px; color: #9aa0a4; }
+.account-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.account-summary > div {
+  border: 1px solid rgba(198, 166, 106, 0.28);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  background: #fff;
+}
+.account-summary small { display: block; font-size: 10px; color: var(--muted); margin-bottom: 6px; }
+.account-summary strong { font-size: 18px; color: var(--navy); }
+.account-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.btn-outline-dark { border: 1px solid rgba(23, 41, 54, 0.28); color: var(--navy); background: #fff; }
+.btn-outline-dark:hover { border-color: rgba(23, 41, 54, 0.6); }
+
+/* ---------- ریل بخش‌های صفحه ---------- */
+.section-rail {
+  position: fixed;
+  inset-block-start: 50%;
+  inset-inline-end: 14px;
+  transform: translateY(-50%);
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(198, 166, 106, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+.section-rail.is-ready { opacity: 1; }
+.section-rail button {
+  width: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: rgba(23, 41, 54, 0.24);
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s;
+}
+.section-rail button.is-active {
+  background: var(--gold-deep);
+  transform: scale(1.45);
+  box-shadow: 0 0 10px rgba(198, 166, 106, 0.85);
+}
+
+/* ---------- واکنش‌گرایی نسخه ۱.۱ ---------- */
+@media (max-width: 1024px) {
+  .account-layout { grid-template-columns: 1fr; gap: 20px; }
+}
+@media (max-width: 900px) {
+  .section-rail { display: none; }
+}
+@media (max-width: 680px) {
+  #accountBtnLabel { display: none; }
+  .account-btn { padding: 9px 11px; }
+  .account-btn__icon { font-size: 15px; }
+  .account-grid { grid-template-columns: 1fr; }
+  .filter-chip { font-size: 10px; padding: 6px 11px; }
+  .account-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .account-summary strong { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-btn:hover,
+  .filter-chip:hover { transform: none; }
+  .section-rail button { transition: none; }
 }

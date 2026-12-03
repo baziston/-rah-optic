@@ -198,14 +198,17 @@
     velX: 0, velY: 0,
     dragging: false, lastX: 0, lastY: 0, moved: false,
     pointerX: 0, pointerY: 0,
-    scrollX: 0, scrollY: 0
+    pointerTargetX: 0, pointerTargetY: 0,
+    pointerSeen: false,
+    scrollX: 0, scrollY: 0,
+    scrollProgress: 0
   };
 
   var running = true;
   var visible = true;
   var ready = false;
   var lastFrame = 0;
-  var FRAME_MS = 1000 / 42; // سقف نرخ فریم برای مصرف کمتر باتری
+  var FRAME_MS = 1000 / (window.innerWidth <= 900 ? 40 : 55); // سقف نرخ فریم برای مصرف کمتر باتری
 
   function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
 
@@ -240,15 +243,24 @@
       position = clamp((viewportCenter - onlyRect.top) / Math.max(onlyRect.height, H), 0, 1);
     }
 
+    // پیشرفت کل صفحه (برای سفر نرم مدل در طول سایت)
+    var docMax = Math.max(1, document.documentElement.scrollHeight - H);
+    var docTop = window.scrollY || document.documentElement.scrollTop || 0;
+    cam.scrollProgress = clamp(docTop / docMax, 0, 1);
+
     if (reduceMotion) position = 0;
-    targetCx = W * (0.5 + (narrow ? 0.2 : 0.3) * Math.cos((position + 0.5) * Math.PI * 2));
-    targetCy = H * (0.5 + 0.26 * Math.sin(position * Math.PI * 2 - Math.PI / 2));
-    // مقیاس مدل هم با بخش فعال تنفس می‌کند تا عبور از هر بخش حس شود
+
+    // مسیر حرکت: قوس افقی + بالا و پایین + تنفس اندازه
+    var angle = (position + 0.5) * Math.PI * 2;
+    targetCx = W * (0.5 + (narrow ? 0.22 : 0.34) * Math.cos(angle));
+    targetCy = H * (0.5 + 0.27 * Math.sin(position * Math.PI * 2 - Math.PI / 2));
     var widthBreath = 0.82 + 0.24 * Math.sin(position * Math.PI * 2);
-    var targetWidth = Math.min(W * (narrow ? 0.72 : 0.5), narrow ? 420 : 620) * widthBreath;
+    var targetWidth = Math.min(W * (narrow ? 0.74 : 0.52), narrow ? 430 : 660) * widthBreath;
     targetFocal = (targetWidth / 4.44) * camZ;
-    cam.scrollY = (position - 0.5) * 1.15;
-    cam.scrollX = Math.sin(position * Math.PI * 2) * 0.22;
+
+    // اسکرول، مدل را دور محور افقی می‌چرخاند و کمی عقب می‌برد
+    cam.scrollY = (position - 0.5) * 1.35 + (cam.scrollProgress - 0.5) * 0.3;
+    cam.scrollX = Math.sin(position * Math.PI * 2) * 0.3;
   }
 
   function resize() {
@@ -259,6 +271,7 @@
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    FRAME_MS = 1000 / (W <= 900 ? 40 : 55);
     updateScrollPose();
     cx = targetCx;
     cy = targetCy;
@@ -317,16 +330,21 @@
     cy += (targetCy - cy) * poseEase;
     focal += (targetFocal - focal) * poseEase;
 
-    // حرکت خودکار و بازگشت نرم به حالت پایه
+    // موس: دنبال کردن نرم موقعیت نشانگر در کل صفحه
+    var pointerEase = reduceMotion ? 1 : 0.085;
+    cam.pointerX += (cam.pointerTargetX - cam.pointerX) * pointerEase;
+    cam.pointerY += (cam.pointerTargetY - cam.pointerY) * pointerEase;
+
+    // حرکت خودکار، اسکرول و موس روی هم سوار می‌شوند
     if (!cam.dragging) {
       cam.rotY += cam.velY;
       cam.rotX += cam.velX;
       cam.velY *= 0.94;
       cam.velX *= 0.94;
-      var autoY = Math.sin(t * 0.32) * 0.18 + cam.scrollY;
-      var autoX = Math.sin(t * 0.47) * 0.04 + cam.scrollX;
-      cam.rotY += (autoY + cam.pointerX * 0.22 - cam.rotY) * 0.012;
-      cam.rotX += (autoX + cam.pointerY * 0.13 - cam.rotX) * 0.012;
+      var autoY = Math.sin(t * 0.32) * 0.14 + cam.scrollY + cam.pointerX * 0.34;
+      var autoX = Math.sin(t * 0.47) * 0.04 + cam.scrollX - cam.pointerY * 0.2;
+      cam.rotY += (autoY - cam.rotY) * 0.05;
+      cam.rotX += (autoX - cam.rotX) * 0.05;
     } else {
       cam.rotY += (cam.targetY - cam.rotY) * 0.25;
       cam.rotX += (cam.targetX - cam.rotX) * 0.25;
@@ -339,6 +357,11 @@
     var cxx = Math.cos(cam.rotX), sxx = Math.sin(cam.rotX);
     var floatY = Math.sin(t * 0.9) * 0.035;
 
+    // پارالاکس نرم با حرکت موس
+    var parallax = W <= 900 ? 8 : 26;
+    var offsetX = cam.pointerX * parallax;
+    var offsetY = cam.pointerY * parallax * 0.55;
+
     function project(p) {
       var x1 = p[0] * cyy + p[2] * syy;
       var z1 = -p[0] * syy + p[2] * cyy;
@@ -347,8 +370,18 @@
       var vz = camZ - z2;
       if (vz < 0.35) return null;
       var sc = focal / vz;
-      return [cx + x1 * sc, cy - y2 * sc, z2];
+      return [cx + offsetX + x1 * sc, cy + offsetY - y2 * sc, z2];
     }
+
+    // هاله نرم پشت مدل تا روی زمینه‌های روشن و تیره خوانا بماند
+    var haloRadius = Math.max(W, H) * 0.46;
+    var haloX = cx + offsetX, haloY = cy + offsetY;
+    var halo = ctx.createRadialGradient(haloX, haloY, 0, haloX, haloY, haloRadius);
+    halo.addColorStop(0, 'rgba(208, 176, 116, 0.15)');
+    halo.addColorStop(0.45, 'rgba(148, 184, 206, 0.06)');
+    halo.addColorStop(1, 'rgba(148, 184, 206, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, W, H);
 
     // ذرات پس‌زمینه
     for (var i = 0; i < model.particles.length; i++) {
@@ -484,11 +517,18 @@
     if (hero.setPointerCapture) { try { hero.setPointerCapture(e.pointerId); } catch (err) {} }
   });
 
-  hero.addEventListener('pointermove', function (e) {
-    var rect = hero.getBoundingClientRect();
-    cam.pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    cam.pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+  // حرکت موس در کل صفحه مدل را دنبال می‌کند، نه فقط داخل هیرو
+  window.addEventListener('pointermove', function (e) {
+    cam.pointerSeen = true;
+    cam.pointerTargetX = clamp(((e.clientX / Math.max(W, 1)) - 0.5) * 2, -1, 1);
+    cam.pointerTargetY = clamp(((e.clientY / Math.max(H, 1)) - 0.5) * 2, -1, 1);
+  }, { passive: true });
+  window.addEventListener('pointerleave', function () {
+    cam.pointerTargetX = 0;
+    cam.pointerTargetY = 0;
+  }, { passive: true });
 
+  hero.addEventListener('pointermove', function (e) {
     if (!cam.dragging) return;
     var dx = e.clientX - cam.lastX;
     var dy = e.clientY - cam.lastY;
