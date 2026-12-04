@@ -16,12 +16,12 @@
     <a class="brand" href="#" aria-label="صفحه اصلی راه اپتیک">
       <img src="assets/rah-optic-logo.png" alt="لوگوی راه اپتیک">
     </a>
-    <nav class="main-nav" id="mainNav">
+    <nav class="main-nav" id="mainNav" aria-label="فهرست اصلی">
       <a class="active" href="#home" data-page="home">صفحه اصلی</a>
       <div class="nav-dropdown">
         <button class="nav-drop-trigger" type="button" aria-expanded="false" aria-controls="glassesMenu">فروشگاه عینک <span>⌄</span></button>
         <div class="nav-dropdown-menu" id="glassesMenu">
-          <a href="#products-page" data-page="products-page">همه محصولات</a>
+          <a href="#products-page" data-page="products-page" data-category="all">همه محصولات</a>
           <a href="#products-page" data-page="products-page" data-category="men">عینک مردانه</a>
           <a href="#products-page" data-page="products-page" data-category="women">عینک زنانه</a>
           <a href="#products-page" data-page="products-page" data-category="kids">عینک بچگانه</a>
@@ -32,22 +32,32 @@
       <div class="nav-dropdown">
         <button class="nav-drop-trigger" type="button" aria-expanded="false" aria-controls="lensesMenu">عدسی عینک <span>⌄</span></button>
         <div class="nav-dropdown-menu" id="lensesMenu">
-          <a href="#lenses-page" data-page="lenses-page">همه عدسی‌ها</a>
-          <a href="#lenses-page" data-page="lenses-page" data-lens-filter="sun">عدسی طبی آفتابی</a>
+          <a href="#lenses-page" data-page="lenses-page" data-lens-filter="all">همه عدسی‌ها</a>
           <a href="#lenses-page" data-page="lenses-page" data-lens-filter="single">عدسی تک‌دید</a>
           <a href="#lenses-page" data-page="lenses-page" data-lens-filter="bifocal">عدسی دودید</a>
+          <a href="#lenses-page" data-page="lenses-page" data-lens-filter="sun">عدسی طبی آفتابی</a>
         </div>
       </div>
       <a href="#advisor-page" data-page="advisor-page">مشاور هوشمند</a>
       <a href="#tryon-page" data-page="tryon-page">امتحان مجازی</a>
-      <a href="#repair-page" data-page="repair-page">تعمیرات</a>
-      <a href="#accessories-page" data-page="accessories-page">اکسسوری</a>
-      <a href="#products-page" data-page="products-page">تخفیف‌ها</a>
-      <a href="#about-page" data-page="about-page">درباره ما</a>
-      <a href="#contact-page" data-page="contact-page">تماس با ما</a>
+      <a href="#products-page" data-page="products-page" data-scroll="offers">تخفیف‌ها</a>
+      <div class="nav-dropdown">
+        <button class="nav-drop-trigger" type="button" aria-expanded="false" aria-controls="moreMenu">بیشتر <span>⌄</span></button>
+        <div class="nav-dropdown-menu" id="moreMenu">
+          <a href="#accessories-page" data-page="accessories-page">اکسسوری عینک</a>
+          <a href="#repair-page" data-page="repair-page">تعمیرات عینک</a>
+          <a href="#account-page" data-page="account-page">حساب کاربری</a>
+          <a href="#about-page" data-page="about-page">درباره ما</a>
+          <a href="#contact-page" data-page="contact-page">تماس با ما</a>
+        </div>
+      </div>
     </nav>
     <div class="header-actions">
       <button class="icon-btn" aria-label="جست‌وجو" id="searchToggle">⌕</button>
+      <a class="account-btn" href="#account-page" data-page="account-page" id="accountBtn" aria-label="حساب کاربری">
+        <span class="account-btn__icon" aria-hidden="true">◍</span>
+        <span id="accountBtnLabel">ورود / ثبت‌نام</span>
+      </a>
       <button class="cart-btn" id="cartOpen">سبد خرید <span id="cartCount">۰</span></button>
     </div>
   </div>
@@ -98,10 +108,10 @@
   <section class="section wrap" id="glasses">
     <div class="section-head"><div><span class="eyebrow">انتخاب بر اساس سلیقه</span><h2>دسته‌بندی عینک‌ها</h2></div><a class="text-link" href="#products-page" data-page="products-page">مشاهده همه محصولات ←</a></div>
     <div class="category-grid">
-      <a class="category-card men" href="#products-page" data-page="products-page"><span>01</span><strong>عینک مردانه</strong><small>انتخابی برای استایل شما</small></a>
-      <a class="category-card women" href="#products-page" data-page="products-page"><span>02</span><strong>عینک زنانه</strong><small>جزئیاتی برای درخشش بیشتر</small></a>
-      <a class="category-card kids" href="#products-page" data-page="products-page"><span>03</span><strong>عینک کودک</strong><small>راحتی در کنار زیبایی</small></a>
-      <a class="category-card sun" href="#products-page" data-page="products-page"><span>04</span><strong>عینک آفتابی</strong><small>محافظت و استایل در یک انتخاب</small></a>
+      <a class="category-card men" href="#products-page" data-page="products-page" data-category="men"><span>01</span><strong>عینک مردانه</strong><small>انتخابی برای استایل شما</small></a>
+      <a class="category-card women" href="#products-page" data-page="products-page" data-category="women"><span>02</span><strong>عینک زنانه</strong><small>جزئیاتی برای درخشش بیشتر</small></a>
+      <a class="category-card kids" href="#products-page" data-page="products-page" data-category="kids"><span>03</span><strong>عینک کودک</strong><small>راحتی در کنار زیبایی</small></a>
+      <a class="category-card sun" href="#products-page" data-page="products-page" data-category="sun"><span>04</span><strong>عینک آفتابی</strong><small>محافظت و استایل در یک انتخاب</small></a>
       <a class="category-card lenses-tile" href="#lenses-page" data-page="lenses-page"><span>05</span><strong>عدسی عینک</strong><small>انتخاب عدسی متناسب با نیاز شما</small></a>
       <a class="category-card advisor-tile" href="#advisor-page" data-page="advisor-page"><span>06</span><strong>مشاوره هوشمند</strong><small>پیدا کردن فریم هماهنگ با فرم صورت و سلیقه</small></a>
       <a class="category-card accessory-tile" href="#accessories-page" data-page="accessories-page"><span>07</span><strong>اکسسوری عینک</strong><small>لوازم کاربردی برای نگهداری بهتر</small></a>
@@ -124,6 +134,7 @@
 
   <section class="section wrap" id="products">
     <div class="section-head"><div><span class="eyebrow">تازه‌های راه اپتیک</span><h2>محصولات منتخب</h2></div><span class="muted">قیمت‌ها از پنل فروشگاه به‌روزرسانی می‌شوند.</span></div>
+    <div class="filter-bar" id="catalogFilterBar" role="group" aria-label="فیلتر دسته‌بندی عینک" hidden></div>
     <div class="product-grid" id="regularProducts"></div>
   </section>
 
@@ -141,6 +152,7 @@
     </div>
     <div class="wrap lens-products" id="lensProducts">
       <div class="section-head"><div><span class="eyebrow light">انتخاب عدسی</span><h2>انواع عدسی</h2></div></div>
+      <div class="filter-bar filter-bar--dark" id="lensFilterBar" role="group" aria-label="فیلتر نوع عدسی" hidden></div>
       <div class="product-grid" id="lensProductGrid"></div>
     </div>
   </section>
@@ -290,9 +302,23 @@
     <div class="contact-actions"><a class="btn btn-dark" href="https://t.me/Rah_optic" target="_blank" rel="noopener">پیام در تلگرام</a><a class="btn btn-outline" href="https://instagram.com/" target="_blank" rel="noopener">صفحه اینستاگرام</a></div>
   </section>
   </div>
-
+  <div class="site-page" data-route="account-page">
+  <section class="section wrap account-section" id="account">
+    <div class="account-layout">
+      <div class="account-aside">
+        <span class="eyebrow">RAH OPTIC ACCOUNT</span>
+        <h2>حساب کاربری راه اپتیک</h2>
+        <p>ثبت‌نام کنید تا سفارش‌ها، درخواست تعمیرات و انتخاب‌های شما در یک جا نگه داشته شود و پیگیری خرید ساده‌تر باشد.</p>
+        <ul class="account-points">
+          <li>پیگیری سفارش‌ها و درخواست‌های تعمیرات</li>
+          <li>ذخیره نتیجه مشاور هوشمند برای مراجعه بعدی</li>
+          <li>دسترسی سریع به سبد خرید و پیشنهادهای هماهنگ با سلیقه شما</li>
+        </ul>
+        <p class="account-note">این نسخه نمایشی است؛ حساب‌ها فقط در حافظه همین مرورگر و روی همین دستگاه ذخیره می‌شوند. رمز عبور به هیچ سروری ارسال نمی‌شود و این ورود جایگزین احراز هویت واقعی فروشگاه نیست.</p>
+      </div>
+      <div class="account-card" id="accountCard" aria-live="polite"></div>
+    </div>
   </section>
-
   </div>
 </main>
 
@@ -300,7 +326,7 @@
   <div class="wrap footer-grid">
     <div><img class="footer-logo" src="assets/rah-optic-logo.png" alt="راه اپتیک"><p>راه اپتیک؛ انتخابی برای نگاه متفاوت.</p></div>
     <div><strong>دسترسی سریع</strong><a href="#products-page" data-page="products-page">عینک‌ها</a><a href="#lenses-page" data-page="lenses-page">عدسی عینک</a><a href="#accessories-page" data-page="accessories-page">اکسسوری عینک</a><a href="#repair-page" data-page="repair-page">تعمیرات تهران</a><a href="#products-page" data-page="products-page">تخفیف‌های ما</a></div>
-    <div><strong>خدمات مشتریان</strong><a href="#contact-page" data-page="contact-page">ارتباط با ما</a><a href="#contact-page" data-page="contact-page">شرایط ارسال و تعویض</a><a href="#contact-page" data-page="contact-page">پیگیری سفارش</a></div>
+    <div><strong>خدمات مشتریان</strong><a href="#account-page" data-page="account-page">حساب کاربری</a><a href="#contact-page" data-page="contact-page">ارتباط با ما</a><a href="#contact-page" data-page="contact-page">شرایط ارسال و تعویض</a><a href="#contact-page" data-page="contact-page">پیگیری سفارش</a></div>
   </div>
   <div class="copyright">تمام حقوق این وب‌سایت برای راه اپتیک محفوظ است.</div>
 </footer>
@@ -316,6 +342,7 @@
 <script src="effects-3d.js"></script>
 <script type="module" src="tryon-live.js"></script>
 <script src="app.js"></script>
+<script src="account.js"></script>
 <script src="pages.js"></script>
 </body>
 </html>

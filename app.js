@@ -1,12 +1,17 @@
 const products = [
- {id:1,name:"فریم کلاسیک شماره ۰۱",desc:"فریم طبی · طراحی روزمره",kind:"glasses",discount:true},
- {id:2,name:"فریم مینیمال شماره ۰۲",desc:"فریم طبی · سبک و ساده",kind:"glasses",discount:true},
- {id:3,name:"فریم مدرن شماره ۰۳",desc:"فریم طبی · طراحی ویژه",kind:"glasses",discount:false},
- {id:4,name:"فریم کودک شماره ۰۴",desc:"فریم کودک · راحت و سبک",kind:"glasses",discount:false},
- {id:5,name:"عدسی تک‌دید",desc:"عدسی طبی تک‌دید",kind:"lens",discount:false},
- {id:6,name:"عدسی آنتی‌رفلکس",desc:"کاهش بازتاب نور",kind:"lens",discount:true},
- {id:7,name:"عدسی فتوکرومیک",desc:"تغییر تیرگی متناسب با نور",kind:"lens",discount:false},
- {id:8,name:"عدسی بلوکنترل",desc:"دارای پوشش کنترل نور آبی",kind:"lens",discount:false},
+ {id:1,name:"فریم کلاسیک شماره ۰۱",desc:"فریم طبی · طراحی روزمره",kind:"glasses",cat:"men",discount:true},
+ {id:2,name:"فریم مینیمال شماره ۰۲",desc:"فریم طبی · سبک و ساده",kind:"glasses",cat:"women",discount:true},
+ {id:3,name:"فریم مدرن شماره ۰۳",desc:"فریم طبی · طراحی ویژه",kind:"glasses",cat:"men",discount:false},
+ {id:4,name:"فریم کودک شماره ۰۴",desc:"فریم کودک · راحت و سبک",kind:"glasses",cat:"kids",discount:false},
+ {id:9,name:"فریم آفتابی کلاسیک ۰۵",desc:"عینک آفتابی · استایل کلاسیک",kind:"glasses",cat:"sun",discount:true},
+ {id:10,name:"فریم آفتابی مینیمال ۰۶",desc:"عینک آفتابی · طراحی مینیمال",kind:"glasses",cat:"sun",discount:false},
+ {id:20,name:"فریم زنانه ظریف ۰۷",desc:"فریم طبی · خطوط نرم و سبک",kind:"glasses",cat:"women",discount:false},
+ {id:21,name:"فریم کودک رنگی ۰۸",desc:"فریم کودک · مقاوم و سبک",kind:"glasses",cat:"kids",discount:true},
+ {id:5,name:"عدسی تک‌دید",desc:"عدسی طبی تک‌دید",kind:"lens",lensType:["single"],discount:false},
+ {id:6,name:"عدسی آنتی‌رفلکس",desc:"کاهش بازتاب نور",kind:"lens",lensType:["single"],discount:true},
+ {id:7,name:"عدسی فتوکرومیک",desc:"تغییر تیرگی متناسب با نور",kind:"lens",lensType:["sun"],discount:false},
+ {id:8,name:"عدسی بلوکنترل",desc:"دارای پوشش کنترل نور آبی",kind:"lens",lensType:["single"],discount:false},
+ {id:15,name:"عدسی دودید",desc:"دید نزدیک و دور در یک عدسی",kind:"lens",lensType:["bifocal"],discount:false},
  {id:11,name:"اسپری تمیزکننده عینک",desc:"برای پاکیزگی روزمره لنز و فریم",kind:"accessory",discount:false},
  {id:12,name:"دستمال میکروفایبر",desc:"تمیزکاری ملایم و بدون پرز",kind:"accessory",discount:true},
  {id:13,name:"قاب نگهداری عینک",desc:"محافظت از فریم در زمان حمل",kind:"accessory",discount:false},
@@ -70,7 +75,7 @@ document.getElementById('getRecommendations').addEventListener('click',()=>{
  if(!candidates.length)candidates=advisorCatalog.filter(p=>(kind==='all'||p.kind===kind));
  const results=document.getElementById('advisorResults');
  const reason=shape==='unsure'?'بر اساس سبک انتخابی شما':`هماهنگ با فرم صورت ${shapeLabels[shape]}`;
- results.innerHTML=`<div class="advisor-results-head"><strong>پیشنهادهای راه اپتیک برای شما</strong><span>${reason}</span></div><div class="advisor-match-list">${candidates.slice(0,4).map(p=>`<article class="advisor-match"><div class="advisor-match-art"><span class="glasses-art"></span></div><h4>${p.name}</h4><p>${p.type} · ${styleLabels[style]}</p><button onclick="toast('برای نمایش جزئیات این کالا باید به فهرست محصولات واقعی متصل شویم.')">مشاهده پیشنهاد</button></article>`).join('')}</div><p class="advisor-disclaimer">این پیشنهادها بر اساس برچسب‌های نمونه کاتالوگ و انتخاب‌های شما ساخته شده‌اند. تناسب فریم به سلیقه، اندازه واقعی فریم و اندازه صورت نیز بستگی دارد.</p>`;
+ results.innerHTML=`<div class="advisor-results-head"><strong>پیشنهادهای راه اپتیک برای شما</strong><span>${reason}</span></div><div class="advisor-match-list">${candidates.slice(0,4).map(p=>`<article class="advisor-match"><div class="advisor-match-art"><span class="glasses-art"></span></div><h4>${p.name}</h4><p>${p.type} · ${styleLabels[style]}</p><button onclick="openProduct(${p.id})">مشاهده پیشنهاد</button></article>`).join('')}</div><p class="advisor-disclaimer">این پیشنهادها بر اساس برچسب‌های نمونه کاتالوگ و انتخاب‌های شما ساخته شده‌اند. تناسب فریم به سلیقه، اندازه واقعی فریم و اندازه صورت نیز بستگی دارد.</p>`;
 });
 
 
@@ -97,3 +102,74 @@ if(repairPhoto){repairPhoto.addEventListener('change',()=>{
   document.getElementById('repairFormStatus').textContent='فرم از نظر ظاهری کامل شد. در نسخه واقعی، پس از اتصال سامانه سفارش، درخواست برای تیم راه اپتیک ارسال می‌شود؛ در این پیش‌نمایش هیچ اطلاعاتی ارسال یا ذخیره نشده است.';
  });
 }
+
+
+
+/* ---------- فیلتر کاتالوگ از روی منوی فروشگاه ---------- */
+const catalogFilters = {
+  glasses: {all:"همه عینک‌ها", men:"عینک مردانه", women:"عینک زنانه", kids:"عینک بچگانه", sun:"عینک آفتابی"},
+  lens: {all:"همه عدسی‌ها", single:"عدسی تک‌دید", bifocal:"عدسی دودید", sun:"عدسی طبی آفتابی"}
+};
+let activeCategory="all", activeLens="all";
+
+function glassesFor(cat){
+  if(cat==="all") return products.filter(p=>!p.discount&&p.kind==="glasses");
+  return products.filter(p=>p.kind==="glasses"&&p.cat===cat);
+}
+function lensesFor(type){
+  if(type==="all") return products.filter(p=>p.kind==="lens");
+  return products.filter(p=>p.kind==="lens"&&(p.lensType||[]).includes(type));
+}
+function emptyNote(text){return `<p class="catalog-empty">${text}</p>`}
+
+function paintFilterBars(){
+  const bar=document.getElementById("catalogFilterBar");
+  if(bar){
+    bar.hidden=false;
+    bar.innerHTML=Object.keys(catalogFilters.glasses).map(key=>`<button type="button" class="filter-chip${key===activeCategory?" is-active":""}" data-cat="${key}">${catalogFilters.glasses[key]}</button>`).join("");
+  }
+  const lensBar=document.getElementById("lensFilterBar");
+  if(lensBar){
+    lensBar.hidden=false;
+    lensBar.innerHTML=Object.keys(catalogFilters.lens).map(key=>`<button type="button" class="filter-chip${key===activeLens?" is-active":""}" data-lens="${key}">${catalogFilters.lens[key]}</button>`).join("");
+  }
+}
+
+function renderCatalog(){
+  const regular=document.getElementById("regularProducts");
+  if(regular){
+    const list=glassesFor(activeCategory);
+    regular.innerHTML=list.length?list.map(card).join(""):emptyNote("در این دسته‌بندی محصولی ثبت نشده است.");
+  }
+  const lensBox=document.getElementById("lensProductGrid");
+  if(lensBox){
+    const list=lensesFor(activeLens);
+    lensBox.innerHTML=list.length?list.map(card).join(""):emptyNote("برای این نوع عدسی محصولی ثبت نشده است.");
+  }
+  paintFilterBars();
+}
+
+function setCategory(cat){
+  activeCategory=catalogFilters.glasses[cat]?cat:"all";
+  renderCatalog();
+}
+function setLens(type){
+  activeLens=catalogFilters.lens[type]?type:"all";
+  renderCatalog();
+}
+function openProduct(id){
+  const found=products.find(x=>x.id===id);
+  if(found&&found.cat) setCategory(found.cat);
+  if(typeof window.rahGoTo==="function") window.rahGoTo("products-page");
+  else toast("این محصول در فهرست فروشگاه نمایش داده می‌شود.");
+}
+
+document.addEventListener("click",e=>{
+  const chip=e.target&&e.target.closest?e.target.closest(".filter-chip"):null;
+  if(!chip) return;
+  if(chip.dataset.cat) setCategory(chip.dataset.cat);
+  else if(chip.dataset.lens) setLens(chip.dataset.lens);
+});
+
+window.rahCatalog={products,setCategory,setLens,openProduct,filters:catalogFilters};
+renderCatalog();
